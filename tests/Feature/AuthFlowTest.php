@@ -147,4 +147,19 @@ class AuthFlowTest extends TestCase
             ->assertSee('yosef.reset@example.com')
             ->assertSee('readonly', false);
     }
+
+    public function test_login_is_rate_limited_after_5_attempts(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', [
+                'login' => 'nonexistent_user',
+                'password' => 'wrongpass',
+            ])->assertStatus(302);
+        }
+
+        $this->post('/login', [
+            'login' => 'nonexistent_user',
+            'password' => 'wrongpass',
+        ])->assertStatus(429);
+    }
 }

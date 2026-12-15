@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\UserAccountNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AuthFlowTest extends TestCase
@@ -163,5 +165,73 @@ class AuthFlowTest extends TestCase
             'login' => 'nonexistent_user',
             'password' => 'wrongpass',
         ])->assertStatus(429);
+    }
+
+    public function test_sanmariann_email_receives_verification_link_and_activates_account_without_admin(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/register', [
+            'name' => 'Pelayan Paroki',
+            'username' => 'pelayan_paroki',
+            'email' => 'pelayan@sanmariann.org',
+            'no_wa' => '081234567890',
+            'kategori' => 'Seksi',
+            'nama_unit' => 'Komsos',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHas('status');
+
+        $user = User::query()->where('email', 'pelayan@sanmariann.org')->firstOrFail();
+        $this->assertSame(User::STATUS_PENDING, $user->status);
+        $this->assertNull($user->email_verified_at);
+
+        $verificationUrl = null;
+        Notification::assertSentTo($user, UserAccountNotification::class, function (UserAccountNotification $notification) use (&$verificationUrl): bool {
+            $verificationUrl = $notification->actionUrl;
+
+            return $notification->actionUrl !== null && str_contains($notification->actionUrl, '/verify-email/');
+        });
+
+        // Cannot login before clicking the verification link
+        $this->from('/login')->post('/login', [
+            'login' => 'pelayan@sanmariann.org',
+            'password' => 'rahasia123',
+        ])->assertRedirect('/login')
+            ->assertSessionHas('pending_warning');
+        $this->assertGuest();
+
+        // Clicking the signed verification link activates the account
+        $this->get($verificationUrl)
+            ->assertRedirect('/login')
+            ->assertSessionHas('status');
+
+        $user->refresh();
+        $this->assertSame(User::STATUS_ACTIVE, $user->status);
+        $this->assertNotNull($user->email_verified_at);
+
+        // User can now log in immediately
+        $this->post('/login', [
+            'login' => 'pelayan@sanmariann.org',
+            'password' => 'rahasia123',
+        ])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_sanmariann_verification_rejects_invalid_signature(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'tamper@sanmariann.org',
+            'status' => User::STATUS_PENDING,
+            'email_verified_at' => null,
+        ]);
+
+        $this->get('/verify-email/' . $user->id . '/' . sha1($user->email) . '?signature=invalid')
+            ->assertForbidden();
+
+        $this->assertSame(User::STATUS_PENDING, $user->fresh()->status);
     }
 }

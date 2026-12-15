@@ -90,6 +90,7 @@
                 placeholder="nama@email.com"
                 class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-700/20"
             >
+            <p class="mt-1 text-xs text-slate-500">Email resmi <code class="font-semibold">@sanmariann.org</code> akan langsung menerima tautan verifikasi aktif otomatis tanpa menunggu verifikasi manual Sekretariat.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

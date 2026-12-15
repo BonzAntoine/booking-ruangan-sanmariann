@@ -84,6 +84,11 @@ class User extends Authenticatable
         return $this->status === self::STATUS_ACTIVE;
     }
 
+    public static function isSanmariannEmail(string $email): bool
+    {
+        return str_ends_with(strtolower(trim($email)), '@sanmariann.org');
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token));

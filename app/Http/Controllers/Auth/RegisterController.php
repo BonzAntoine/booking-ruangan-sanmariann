@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\UserAccountNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -61,6 +62,32 @@ class RegisterController extends Controller
             'password' => $validated['password'],
         ]);
 
+        if (User::isSanmariannEmail($user->email)) {
+            $verificationUrl = URL::temporarySignedRoute(
+                'register.verify',
+                now()->addHours(24),
+                [
+                    'id' => $user->id,
+                    'hash' => sha1($user->email),
+                ]
+            );
+
+            try {
+                $user->notify(new UserAccountNotification(
+                    'Verifikasi Email Pendaftaran Akun',
+                    'Terima kasih telah mendaftar menggunakan email resmi @sanmariann.org. Klik tombol di bawah ini untuk memverifikasi email dan langsung mengaktifkan akun Anda (berlaku 24 jam).',
+                    'Verifikasi & Aktifkan Akun',
+                    $verificationUrl
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            return redirect()
+                ->route('login')
+                ->with('status', 'Pendaftaran berhasil! Tautan verifikasi akun telah dikirim ke email @sanmariann.org Anda. Silakan cek kotak masuk (atau folder spam) dan klik tautan tersebut untuk langsung mengaktifkan akun.');
+        }
+
         try {
             $user->notify(new UserAccountNotification(
                 'Pendaftaran Akun Diterima',
@@ -73,5 +100,37 @@ class RegisterController extends Controller
         return redirect()
             ->route('login')
             ->with('status', 'Pendaftaran berhasil dikirim! Akun Anda sedang menunggu verifikasi dari Admin atau Sekretariat Paroki sebelum dapat digunakan untuk login.');
+    }
+
+    public function verifyEmail(Request $request, int $id, string $hash): RedirectResponse
+    {
+        $user = User::query()->findOrFail($id);
+
+        if (! hash_equals(sha1($user->email), $hash) || ! User::isSanmariannEmail($user->email)) {
+            abort(403, 'Tautan verifikasi tidak valid.');
+        }
+
+        if ($user->status === User::STATUS_ACTIVE) {
+            return redirect()
+                ->route('login')
+                ->with('status', 'Akun Anda sudah aktif. Silakan login.');
+        }
+
+        if ($user->status === User::STATUS_REJECTED) {
+            return redirect()
+                ->route('login')
+                ->withErrors(['login' => 'Pendaftaran akun ini telah ditolak oleh Admin atau Sekretariat.']);
+        }
+
+        $user->forceFill([
+            'status' => User::STATUS_ACTIVE,
+            'email_verified_at' => now(),
+            'verified_at' => now(),
+            'verified_by' => null,
+        ])->save();
+
+        return redirect()
+            ->route('login')
+            ->with('status', 'Email @sanmariann.org berhasil diverifikasi dan akun Anda telah aktif! Silakan login.');
     }
 }

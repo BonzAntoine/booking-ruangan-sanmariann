@@ -41,9 +41,13 @@ class LoginController extends Controller
         }
 
         if ($user->status === User::STATUS_PENDING) {
+            $message = User::isSanmariannEmail($user->email)
+                ? 'Akun @sanmariann.org Anda belum aktif. Silakan klik tautan verifikasi yang telah dikirim ke email Anda (cek kotak masuk atau folder spam).'
+                : 'Akun Anda masih berstatus Menunggu Verifikasi oleh Admin atau Sekretariat Paroki.';
+
             return back()
                 ->withInput($request->only('login', 'remember'))
-                ->with('pending_warning', 'Akun Anda masih berstatus Menunggu Verifikasi oleh Admin atau Sekretariat Paroki.');
+                ->with('pending_warning', $message);
         }
 
         if ($user->status === User::STATUS_REJECTED) {

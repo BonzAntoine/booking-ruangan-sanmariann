@@ -1,13 +1,54 @@
 # Booking Ruangan SanMariAnn
 
-Sistem Pemesanan Ruangan Paroki Santa Maria Annuntiata Sidoarjo (Laravel 13 + Tailwind CSS + MySQL).
+**Sistem Pemesanan Ruangan Paroki Santa Maria Annuntiata Sidoarjo** (Laravel 13 + Tailwind CSS + MySQL).
+
+---
+
+## Mengapa Sistem Ini Hadir?
+
+Sistem ini dibangun untuk menjawab tantangan pengelolaan fasilitas gereja secara manual—seperti pemesanan yang tersebar di berbagai percakapan WhatsApp atau buku catatan, risiko jadwal bentrok, miskomunikasi perlengkapan (*sound system*, proyektor, kursi), serta hilangnya arsip kegiatan saat pergantian pengurus.
+
+### 1. Kemudahan Administratif (Efisien, Transparan, & Tertib)
+- **Transparansi Ketersediaan Ruangan:** Seluruh pengurus (`BGKP`, `DPP`, `Kategorial`, `Komunitas`, `Lingkungan`, `Seksi`, `Wilayah`) dapat langsung melihat slot ruangan yang kosong maupun yang sudah terpakai melalui **Kalender Bulanan & Timeline 24 Jam (WIB)**.
+- **Anti-Bentrok Otomatis:** Sistem menolak secara otomatis jika ada pengajuan di ruangan, tanggal, dan jam yang bertabrakan, termasuk perlindungan *race condition* (`Cache::lock` + transaksi database) untuk pengajuan bersamaan.
+- **Alur Kerja Sekretariat Terpusat:** Verifikasi akun pendaftar baru, persetujuan (*Approve*), penyesuaian ruangan/jam di tengah rangkaian kegiatan, hingga penolakan dengan alasan dilakukan dalam satu tempat—lengkap dengan notifikasi **In-App**, **Email**, tombol cepat **WhatsApp**, serta sinkronisasi *real-time* ke **Google Calendar Paroki**.
+- **Menjaga Tata Tertib Paroki:** Kebijakan batas waktu pengajuan reguler (**H-14** / **H+14** yang dapat di-*toggle* Admin) mencegah pemesanan mendadak atau penguncian ruangan sepihak, sementara jadwal berulang/jangka panjang tetap terakomodasi lewat **Pemesanan Kustom** setelah ada surat persetujuan **Kepala Paroki**.
+
+### 2. Pastoral Berbasis Data (Konkret & Terukur)
+- **Rekap Data Giat Pastoral Siap Lapor:** Fitur **Export Rekap Excel (`.xls`)** dapat disaring per **Tahun**, **Status**, **Ruangan**, dan **Kategori** untuk penyusunan laporan DPP/BGKP.
+- **Dasar Pengambilan Keputusan Fasilitas & Anggaran:** Data pemakaian ruangan dan kebutuhan perlengkapan membantu BGKP mengevaluasi ruangan yang paling padat maupun kebutuhan pengadaan/pemeliharaan inventaris secara objektif.
+- **Memetakan Dinamika Umat & Komunitas:** Data kategori dan seksi/sub-seksi memperlihatkan ritme kegiatan lingkungan, wilayah, seksi, dan kategorial sepanjang tahun.
+- **Arsip Digital Berkelanjutan:** Seluruh riwayat persetujuan, perubahan jadwal, dan pembatalan tersimpan rapi dalam *audit log* dan siap dikembangkan lebih lanjut menuju modul **Kronik Paroki**.
+
+---
 
 ## Fitur Utama
-- Multi-level role: `admin`, `sekretariat`, `user`
-- Self-register + verifikasi Admin/Sekretariat, Login (username/email), Lupa Password (Email + WA Sekretariat)
-- Master Ruangan
-- Kalender Bulanan & Timeline Jam 24 Jam per Ruangan
-- Pemesanan Reguler (strict anti-bentrok, multi-ruangan, batas H-14/H+14 toggleable)
-- Pemesanan Kustom (berulang, multi-hari, atas nama pihak lain, blokir ruangan, pembatalan rangkaian)
-- Antrean Approval + Sesuaikan Ruangan/Jam + Audit Log + Notifikasi (In-App, WhatsApp, Email Bahasa Indonesia)
-- Export Rekap Data Giat Pastoral per Tahun (Excel `.xls`)
+- **Multi-Level Role:** `admin`, `sekretariat`, dan `user`.
+- **Autentikasi & Keamanan:** *Self-register* dengan verifikasi Admin/Sekretariat, validasi No. WA prefix `08`, login dengan username/email, *rate limiting* (`throttle:5,1`), Lupa Password (Email & tombol WA Sekretariat), serta halaman **Profil Saya & Ganti Password**.
+- **Master Ruangan:** Pengelolaan daftar ruangan, lokasi, fasilitas, status (*Aktif* / *Maintenance* / *Nonaktif*), serta proteksi hapus ruangan yang sudah memiliki riwayat pemesanan.
+- **Kalender & Pemesanan:** Kalender bulanan + timeline 24 jam WIB, pemesanan reguler multi-ruangan, pemesanan kustom (*single*, *multi-day*, *recurring*, *blokir ruangan*, pembatalan rangkaian `batch_id`).
+- **Approval, Notifikasi & Google Calendar:** Antrean approval, sesuaikan ruangan/jam + audit log, notifikasi In-App & Email Bahasa Indonesia, tombol cepat WA, tombol `+ Google Calendar` untuk umat, serta sinkronisasi *real-time* via **Google Calendar API (Service Account)**.
+
+---
+
+## Setup Lokal & Pengujian
+1. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi database MySQL & SMTP, lalu jalankan:
+   ```bash
+   composer install
+   npm install && npm run build
+   php artisan key:generate
+   php artisan migrate --seed
+   ```
+2. Untuk mengisi skenario demo presentasi:
+   ```bash
+   php artisan db:seed --class=DemoSeeder
+   ```
+3. Jalankan test suite:
+   ```bash
+   php artisan test
+   ```
+
+## Integrasi Google Calendar (Level 3 — Real-Time)
+1. Buat *Service Account* di Google Cloud Console dengan **Google Calendar API** aktif dan unduh file JSON ke `storage/app/private/google-calendar.json`.
+2. Bagikan (*Share*) Google Calendar Paroki ke `client_email` Service Account dengan izin **Make changes to events**.
+3. Set `GOOGLE_CALENDAR_ENABLED=true` di `.env` dan isi **Google Calendar ID** di `.env` atau Dashboard Admin.

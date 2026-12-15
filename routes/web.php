@@ -94,6 +94,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::patch('/{user}/role', [UserManagementController::class, 'updateRole'])->middleware('role:admin')->name('update-role');
         Route::get('/{user}/edit', [UserManagementController::class, 'edit'])->middleware('role:admin')->name('edit');
         Route::put('/{user}', [UserManagementController::class, 'update'])->middleware('role:admin')->name('update');
+        Route::delete('/{user}', [UserManagementController::class, 'destroy'])->middleware('role:admin')->name('destroy');
     });
 
     Route::middleware('role:admin,sekretariat')->prefix('rooms')->name('rooms.')->group(function () {

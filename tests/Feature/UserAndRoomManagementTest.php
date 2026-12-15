@@ -181,4 +181,31 @@ class UserAndRoomManagementTest extends TestCase
             'nama_unit' => 'Seksi Liturgi',
         ]);
     }
+
+    public function test_only_admin_can_delete_user_and_cannot_delete_self(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'status' => User::STATUS_ACTIVE]);
+        $sekretariat = User::factory()->create(['role' => User::ROLE_SEKRETARIAT, 'status' => User::STATUS_ACTIVE]);
+        $target = User::factory()->create(['role' => User::ROLE_USER, 'status' => User::STATUS_PENDING]);
+
+        // Sekretariat cannot delete users and does not see delete button
+        $this->actingAs($sekretariat)->get('/users')
+            ->assertOk()
+            ->assertDontSee('route(\'users.destroy\'')
+            ->assertDontSee('Hapus');
+
+        $this->actingAs($sekretariat)->delete("/users/{$target->id}")
+            ->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $target->id]);
+
+        // Admin cannot delete themselves
+        $this->actingAs($admin)->delete("/users/{$admin->id}")
+            ->assertSessionHasErrors('user');
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        // Admin can delete another user
+        $this->actingAs($admin)->delete("/users/{$target->id}")
+            ->assertSessionHas('status');
+        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+    }
 }

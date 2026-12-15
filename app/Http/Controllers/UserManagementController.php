@@ -217,4 +217,23 @@ class UserManagementController extends Controller
 
         return back()->with('status', "Password untuk {$user->name} ({$user->username}) berhasil direset.");
     }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menghapus pengguna.');
+        }
+
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
+        }
+
+        $name = $user->name;
+        $username = $user->username;
+
+        $user->notifications()->delete();
+        $user->delete();
+
+        return back()->with('status', "Akun {$name} ({$username}) berhasil dihapus.");
+    }
 }

@@ -140,6 +140,17 @@
                                        class="inline-block rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-900">
                                         Edit Profil
                                     </a>
+                                    @if ($item->id !== auth()->id())
+                                        <form method="POST" action="{{ route('users.destroy', $item) }}" class="inline-block"
+                                              onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($item->name) }} ({{ $item->username }})? Data pemesanan yang dibuat oleh akun ini juga akan ikut terhapus.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700 cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
                                 @endif
 
                                 @if ($item->status !== 'active')

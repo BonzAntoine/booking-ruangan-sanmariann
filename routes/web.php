@@ -42,6 +42,9 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::post('/settings/secretariat-wa', [DashboardController::class, 'updateSecretariatWa'])
         ->middleware('role:admin')
         ->name('settings.secretariat-wa');
+    Route::post('/settings/google-calendar', [DashboardController::class, 'updateGoogleCalendarId'])
+        ->middleware('role:admin')
+        ->name('settings.google-calendar');
 
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
 

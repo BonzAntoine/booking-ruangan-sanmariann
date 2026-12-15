@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\GoogleCalendarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, GoogleCalendarService $googleCalendar): View
     {
         $user = $request->user();
 
@@ -40,6 +41,8 @@ class DashboardController extends Controller
             'myUpcoming' => $myUpcoming,
             'bookingWindowMode' => Setting::bookingWindowMode(),
             'secretariatWa' => Setting::secretariatWa(),
+            'googleCalendarConfigured' => $googleCalendar->isConfigured(),
+            'googleCalendarId' => $googleCalendar->calendarId(),
             'stats' => [
                 'active_rooms' => Room::query()->where('status', Room::STATUS_ACTIVE)->count(),
                 'total_rooms' => Room::query()->count(),
@@ -80,5 +83,16 @@ class DashboardController extends Controller
         Setting::setValue(Setting::SECRETARY_WA_KEY, trim($validated['secretariat_wa']));
 
         return back()->with('status', 'Nomor WhatsApp Sekretariat berhasil diperbarui.');
+    }
+
+    public function updateGoogleCalendarId(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'google_calendar_id' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        Setting::setValue('google_calendar_id', trim((string) ($validated['google_calendar_id'] ?? '')));
+
+        return back()->with('status', 'ID Google Calendar Paroki berhasil diperbarui.');
     }
 }

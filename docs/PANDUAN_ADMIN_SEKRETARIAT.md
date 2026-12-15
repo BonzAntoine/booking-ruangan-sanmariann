@@ -8,11 +8,11 @@ Website: **https://booking.sanmariann.org**
 ## 1. Tugas Harian Sekretariat & Admin
 
 ### A. Verifikasi Akun Pendaftar Baru (Menu `User`)
-- Angka *badge* kuning pada menu **User** menandakan jumlah pendaftar baru (`Pending`).
+- Angka *badge* kuning pada menu **User** menandakan jumlah pendaftar baru (`Pending`). *(Catatan: pendaftar yang memakai email resmi `@sanmariann.org` dapat langsung memverifikasi akunnya sendiri melalui tautan email tanpa perlu antre verifikasi manual.)*
 - **Menyetujui:** Klik **Setujui** untuk mengaktifkan akun (khusus **Admin** dapat memilih role `User`, `Sekretariat`, atau `Admin` sebelum klik Setujui). Sistem otomatis mengirim email ke pendaftar bahwa akun sudah aktif.
 - **Menolak:** Klik **Tolak**, isi **alasan penolakan**, lalu konfirmasi. Alasan tersebut otomatis dikirim ke email pendaftar.
 - **Bantu Reset Password User:** Jika ada umat/pengurus lupa password, klik **Reset Password** pada baris user tersebut, masukkan password baru (min. 8 karakter), lalu infokan lewat tombol **Chat WA**.
-- *(Khusus Admin)* Klik **Edit Profil** untuk mengubah data lengkap user, atau gunakan dropdown **Ubah Role** pada user aktif.
+- *(Khusus Admin)* Klik **Edit Profil** untuk mengubah data lengkap user, gunakan dropdown **Ubah Role** pada user aktif, atau klik **Hapus** untuk menghapus akun user lain (tidak berlaku untuk akun sendiri).
 
 ### B. Memproses Antrean Pemesanan (Menu `Approval`)
 - Angka *badge* kuning pada menu **Approval** menandakan jumlah pengajuan ruangan yang menunggu persetujuan.

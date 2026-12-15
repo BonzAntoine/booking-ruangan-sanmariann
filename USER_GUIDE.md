@@ -16,6 +16,7 @@ Dokumen ini berisi panduan penggunaan untuk seluruh peran pengguna (**User / Uma
 | Verifikasi Akun Baru (`Setujui` / `Tolak`) | Tidak | Ya | Ya |
 | Reset Password User Biasa | Tidak | Ya | Ya |
 | Edit Profil & Ubah Role Semua User | Tidak | Tidak | Ya |
+| Hapus User (selain akun sendiri) | Tidak | Tidak | Ya |
 | Master Ruangan (Tambah / Edit / Nonaktif / Hapus*) | Tidak | Ya | Ya |
 | Antrean Approval, Sesuaikan Ruangan/Jam, & Tolak | Tidak | Ya | Ya |
 | Pemesanan Kustom (Multi-Hari / Berulang / Blokir / Batal Rangkaian) | Tidak | Ya | Ya |
@@ -37,7 +38,9 @@ Dokumen ini berisi panduan penggunaan untuk seluruh peran pengguna (**User / Uma
    - **Seksi / Sub-seksi**: isi nama spesifiknya (misal: `St. Petrus`, `OMK Paroki`, `Seksi Liturgi`).
    - **Password** & **Konfirmasi Password** (minimal 8 karakter).
 3. Klik **Daftar Sekarang**.
-4. Akun berstatus **Menunggu Verifikasi (`Pending`)** dan sistem mengirim email konfirmasi. Setelah disetujui oleh Admin/Sekretariat, Anda akan menerima email pemberitahuan dan langsung bisa login.
+4. Aktivasi akun:
+   - **Jika memakai email `@sanmariann.org`:** Sistem langsung mengirim **tautan verifikasi (*signed URL*, berlaku 24 jam)** ke email Anda. Klik tautan tersebut untuk mengaktifkan akun secara otomatis tanpa menunggu verifikasi manual Sekretariat.
+   - **Jika memakai email lain:** Akun berstatus **Menunggu Verifikasi (`Pending`)** dan sistem mengirim email konfirmasi. Setelah disetujui oleh Admin/Sekretariat, Anda akan menerima email pemberitahuan dan langsung bisa login.
 
 ### B. Login & Lupa Password (`/login`, `/forgot-password`)
 - Masuk menggunakan **Username atau Email** + Password.
@@ -105,7 +108,7 @@ Digunakan untuk input jadwal khusus atas izin/surat Kepala Paroki atau keperluan
 
 ## 4. Panduan Khusus Admin (`admin`)
 Selain seluruh kemampuan Sekretariat, Admin memiliki hak penuh untuk:
-1. **Edit Profil & Ubah Role User** (`/users/{id}/edit`): Mengubah seluruh data profil user termasuk menaikkan/menurunkan role (`user`, `sekretariat`, `admin`).
+1. **Edit Profil, Ubah Role, & Hapus User** (`/users`): Mengubah seluruh data profil user, menaikkan/menurunkan role (`user`, `sekretariat`, `admin`), serta menghapus akun user lain (Admin tidak dapat menghapus akunnya sendiri).
 2. **Pengaturan Sistem di Dashboard** (`/dashboard`):
    - **Toggle Batas Waktu Pemesanan Reguler:** Memilih mode **Minimal H-14** (tidak boleh pesan mendadak `< 14 hari`) atau **Maksimal H+14** (hanya boleh pesan hingga 14 hari ke depan).
    - **No. WhatsApp Bantuan Sekretariat:** Mengatur nomor WA tujuan pada tombol bantuan di halaman Lupa Password.

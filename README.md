@@ -24,7 +24,7 @@ Sistem ini dibangun untuk menjawab tantangan pengelolaan fasilitas gereja secara
 
 ## Fitur Utama
 - **Multi-Level Role:** `admin`, `sekretariat`, dan `user`.
-- **Autentikasi & Keamanan:** *Self-register* dengan verifikasi Admin/Sekretariat, validasi No. WA prefix `08`, login dengan username/email, *rate limiting* (`throttle:5,1`), Lupa Password (Email & tombol WA Sekretariat), serta halaman **Profil Saya & Ganti Password**.
+- **Autentikasi & Keamanan:** *Self-register* dengan auto-verifikasi email untuk domain `@sanmariann.org` (*signed URL* 24 jam) serta verifikasi Admin/Sekretariat untuk email lainnya, validasi No. WA prefix `08`, login dengan username/email, *rate limiting* (`throttle:5,1`), Lupa Password (Email & tombol WA Sekretariat), manajemen user (termasuk hapus user khusus Admin), serta halaman **Profil Saya & Ganti Password**.
 - **Master Ruangan:** Pengelolaan daftar ruangan, lokasi, fasilitas, status (*Aktif* / *Maintenance* / *Nonaktif*), serta proteksi hapus ruangan yang sudah memiliki riwayat pemesanan.
 - **Kalender & Pemesanan:** Kalender bulanan + timeline 24 jam WIB, pemesanan reguler multi-ruangan, pemesanan kustom (*single*, *multi-day*, *recurring*, *blokir ruangan*, pembatalan rangkaian `batch_id`).
 - **Approval, Notifikasi & Google Calendar:** Antrean approval, sesuaikan ruangan/jam + audit log, notifikasi In-App & Email Bahasa Indonesia, tombol cepat WA, tombol `+ Google Calendar` untuk umat, serta sinkronisasi *real-time* via **Google Calendar API (Service Account)**.
@@ -62,10 +62,13 @@ flowchart TD
     Start(["Pengguna Mengakses Sistem"]) --> HasAcc{"Sudah Punya Akun Aktif?"}
 
     HasAcc -- "Belum" --> Reg["Halaman Register (Isi Data, No. WA 08..., Kategori, Seksi/Sub-seksi)"]
-    Reg --> RegSave["Akun Tersimpan (Status: Pending) + Kirim Email Konfirmasi"]
+    Reg --> EmailDomain{"Email @sanmariann.org?"}
+    EmailDomain -- "Ya" --> SelfVerify["Kirim Tautan Verifikasi Signed URL (24 Jam)"]
+    SelfVerify -- "Klik Tautan" --> AccAct["Status: Active + Email Terverifikasi"]
+    EmailDomain -- "Tidak" --> RegSave["Akun Tersimpan (Status: Pending) + Kirim Email Konfirmasi"]
     RegSave --> Verify["Verifikasi oleh Admin / Sekretariat"]
     Verify -- "Ditolak" --> AccRej["Status: Rejected + Email Alasan Penolakan"]
-    Verify -- "Disetujui" --> AccAct["Status: Active + Email Akun Aktif"]
+    Verify -- "Disetujui" --> AccAct
     AccAct --> Login
 
     HasAcc -- "Sudah" --> Login["Login (Username / Email + Rate Limit 5x/menit)"]

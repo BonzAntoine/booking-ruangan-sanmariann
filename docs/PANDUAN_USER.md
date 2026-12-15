@@ -16,7 +16,9 @@ Website: **https://booking.sanmariann.org**
    - **Seksi / Sub-seksi**: tulis nama spesifiknya (contoh: `St. Petrus`, `OMK Paroki`, `Seksi Liturgi`)
    - **Password** & **Konfirmasi Password** (minimal 8 karakter)
 3. Klik **Daftar Sekarang**.
-4. Akun Anda akan masuk antrean verifikasi **Admin / Sekretariat Paroki** (Anda akan menerima email konfirmasi pendaftaran, dan email lagi setelah akun disetujui).
+4. Proses aktivasi akun tergantung domain email yang digunakan:
+   - **Email `@sanmariann.org`:** Anda akan langsung menerima **email berisi tautan verifikasi** (berlaku 24 jam). Klik tombol **Verifikasi & Aktifkan Akun** di email tersebut untuk langsung mengaktifkan akun tanpa menunggu verifikasi manual Sekretariat.
+   - **Email lain (Gmail, Yahoo, dll.):** Akun akan masuk antrean verifikasi **Admin / Sekretariat Paroki** (Anda akan menerima email konfirmasi pendaftaran, dan email lagi setelah akun disetujui).
 
 ---
 

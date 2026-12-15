@@ -151,6 +151,109 @@
         </div>
     @endif
 
+    @if ($user->canApprove() && $pastoralStats)
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Statistik Pemakaian Ruangan (BGKP / DPP)</h2>
+                    <p class="text-xs text-slate-500">Ringkasan data giat pastoral yang telah disetujui pada tahun {{ $statYear }}.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        <label for="stat_year" class="text-xs font-medium text-slate-600">Tahun:</label>
+                        <select id="stat_year" name="stat_year" onchange="this.form.submit()"
+                                class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
+                            @foreach ($pastoralStats['available_years'] as $y)
+                                <option value="{{ $y }}" {{ $statYear === $y ? 'selected' : '' }}>{{ $y }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                    <a href="{{ route('approvals.export', ['year' => $statYear]) }}"
+                       class="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition">
+                        Export Excel {{ $statYear }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <div class="text-[11px] font-medium text-slate-500 uppercase">Giat Disetujui</div>
+                    <div class="mt-1 text-xl font-bold text-emerald-700">{{ $pastoralStats['approved_count'] }}</div>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <div class="text-[11px] font-medium text-slate-500 uppercase">Total Jam Terpakai</div>
+                    <div class="mt-1 text-xl font-bold text-sky-900">{{ number_format($pastoralStats['total_hours'], 1, ',', '.') }} jam</div>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <div class="text-[11px] font-medium text-slate-500 uppercase">Rasio Persetujuan</div>
+                    <div class="mt-1 text-xl font-bold text-slate-900">{{ $pastoralStats['approval_rate'] }}%</div>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <div class="text-[11px] font-medium text-slate-500 uppercase">Ditolak / Dibatalkan</div>
+                    <div class="mt-1 text-xl font-bold text-rose-700">{{ $pastoralStats['rejected_cancelled'] }}</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-5">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2.5">Ruangan Paling Sering Dipakai</h3>
+                    @if (empty($pastoralStats['top_rooms']))
+                        <p class="text-xs text-slate-500">Belum ada data pemakaian ruangan pada tahun {{ $statYear }}.</p>
+                    @else
+                        <div class="space-y-2.5">
+                            @foreach ($pastoralStats['top_rooms'] as $roomStat)
+                                <div>
+                                    <div class="flex items-center justify-between text-xs mb-1">
+                                        <span class="font-medium text-slate-800">{{ $roomStat['name'] }}</span>
+                                        <span class="font-semibold text-sky-900">{{ $roomStat['count'] }} giat</span>
+                                    </div>
+                                    <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full bg-sky-800" style="width: {{ $roomStat['percent'] }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2.5">Kategori / Seksi Paling Aktif</h3>
+                    @if (empty($pastoralStats['by_kategori']))
+                        <p class="text-xs text-slate-500">Belum ada data kategori pada tahun {{ $statYear }}.</p>
+                    @else
+                        <div class="space-y-2.5">
+                            @foreach ($pastoralStats['by_kategori'] as $katStat)
+                                <div>
+                                    <div class="flex items-center justify-between text-xs mb-1">
+                                        <span class="font-medium text-slate-800">{{ $katStat['name'] }}</span>
+                                        <span class="font-semibold text-emerald-700">{{ $katStat['count'] }} giat</span>
+                                    </div>
+                                    <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full bg-emerald-600" style="width: {{ $katStat['percent'] }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">Tren Kegiatan Bulanan ({{ $statYear }})</h3>
+                <div class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-28">
+                    @foreach ($pastoralStats['monthly'] as $m)
+                        <div class="flex flex-col items-center justify-end h-full">
+                            <span class="text-[10px] font-semibold text-slate-600 mb-1">{{ $m['count'] > 0 ? $m['count'] : '' }}</span>
+                            <div class="w-full max-w-6 rounded-t-md {{ $m['count'] > 0 ? 'bg-sky-800' : 'bg-slate-100' }}"
+                                 style="height: {{ $m['count'] > 0 ? $m['percent'] : 6 }}%"></div>
+                            <span class="text-[10px] text-slate-500 mt-1">{{ $m['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">

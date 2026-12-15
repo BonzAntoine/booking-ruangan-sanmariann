@@ -208,4 +208,38 @@ class UserAndRoomManagementTest extends TestCase
             ->assertSessionHas('status');
         $this->assertDatabaseMissing('users', ['id' => $target->id]);
     }
+
+    public function test_bgkp_dpp_statistics_panel_visible_for_admin_and_sekretariat_only(): void
+    {
+        $sekretariat = User::factory()->create(['role' => User::ROLE_SEKRETARIAT, 'status' => User::STATUS_ACTIVE]);
+        $user = User::factory()->create(['role' => User::ROLE_USER, 'status' => User::STATUS_ACTIVE]);
+        $room = Room::query()->create(['code' => 'AULA', 'name' => 'Aula Maria', 'status' => Room::STATUS_ACTIVE]);
+
+        $booking = Booking::query()->create([
+            'booking_code' => 'BK-STAT-1',
+            'user_id' => $user->id,
+            'created_by' => $user->id,
+            'event_name' => 'Rapat Pleno DPP',
+            'kategori' => 'DPP',
+            'nama_unit' => 'DPP Harian',
+            'contact_name' => $user->name,
+            'contact_wa' => $user->no_wa,
+            'booking_date' => '2026-06-15',
+            'start_time' => '09:00:00',
+            'end_time' => '11:30:00',
+            'booking_type' => Booking::TYPE_REGULAR,
+            'status' => Booking::STATUS_APPROVED,
+        ]);
+        $booking->rooms()->attach($room->id);
+
+        $this->actingAs($sekretariat)->get('/dashboard?stat_year=2026')
+            ->assertOk()
+            ->assertSee('Statistik Pemakaian Ruangan (BGKP / DPP)')
+            ->assertSee('Aula Maria')
+            ->assertSee('2,5 jam');
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Statistik Pemakaian Ruangan (BGKP / DPP)');
+    }
 }

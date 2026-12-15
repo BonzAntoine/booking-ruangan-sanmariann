@@ -134,88 +134,93 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="px-4 py-3.5 text-right space-y-2">
-                                @if (auth()->user()->isAdmin())
-                                    <a href="{{ route('users.edit', $item) }}"
-                                       class="inline-block rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-900">
-                                        Edit Profil
-                                    </a>
-                                    @if ($item->id !== auth()->id())
-                                        <form method="POST" action="{{ route('users.destroy', $item) }}" class="inline-block"
-                                              onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($item->name) }} ({{ $item->username }})? Data pemesanan yang dibuat oleh akun ini juga akan ikut terhapus.')">
+                            <td class="px-4 py-3.5 text-right align-top">
+                                <div class="flex flex-col items-end gap-2">
+                                    @if ($item->status !== 'active')
+                                        <form method="POST" action="{{ route('users.approve', $item) }}" class="flex flex-wrap items-center justify-end gap-1.5">
                                             @csrf
-                                            @method('DELETE')
+                                            @if (auth()->user()->isAdmin())
+                                                <select name="role" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                                                    <option value="user" {{ $item->kategori !== 'Sekretariat' ? 'selected' : '' }}>User</option>
+                                                    <option value="sekretariat" {{ $item->kategori === 'Sekretariat' ? 'selected' : '' }}>Sekretariat</option>
+                                                    <option value="admin">Admin</option>
+                                                </select>
+                                            @endif
                                             <button type="submit"
-                                                    class="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700 cursor-pointer">
-                                                Hapus
+                                                    class="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">
+                                                Setujui
                                             </button>
                                         </form>
                                     @endif
-                                @endif
 
-                                @if ($item->status !== 'active')
-                                    <form method="POST" action="{{ route('users.approve', $item) }}" class="inline-flex items-center gap-1.5 justify-end">
-                                        @csrf
-                                        @if (auth()->user()->isAdmin())
-                                            <select name="role" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
-                                                <option value="user" {{ $item->kategori !== 'Sekretariat' ? 'selected' : '' }}>User</option>
-                                                <option value="sekretariat" {{ $item->kategori === 'Sekretariat' ? 'selected' : '' }}>Sekretariat</option>
-                                                <option value="admin">Admin</option>
+                                    @if (auth()->user()->isAdmin() && $item->status === 'active' && $item->id !== auth()->id())
+                                        <form method="POST" action="{{ route('users.update-role', $item) }}" class="flex items-center justify-end gap-1.5">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="role" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                                                <option value="user" {{ $item->role === 'user' ? 'selected' : '' }}>User</option>
+                                                <option value="sekretariat" {{ $item->role === 'sekretariat' ? 'selected' : '' }}>Sekretariat</option>
+                                                <option value="admin" {{ $item->role === 'admin' ? 'selected' : '' }}>Admin</option>
                                             </select>
+                                            <button type="submit" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                                                Ubah Role
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                        @if (auth()->user()->isAdmin())
+                                            <a href="{{ route('users.edit', $item) }}"
+                                               class="rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 text-xs font-semibold text-sky-900">
+                                                Edit Profil
+                                            </a>
                                         @endif
-                                        <button type="submit"
-                                                class="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1 text-xs font-semibold text-white cursor-pointer">
-                                            Setujui
-                                        </button>
-                                    </form>
-                                @endif
 
-                                @if ($item->status === 'pending' && (auth()->user()->isAdmin() || $item->role === 'user'))
-                                    <details class="inline-block text-left">
-                                        <summary class="list-none cursor-pointer rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700 inline-block">
-                                            Tolak
-                                        </summary>
-                                        <form method="POST" action="{{ route('users.reject', $item) }}" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 w-64 space-y-2">
-                                            @csrf
-                                            <input type="text" name="rejection_reason" placeholder="Alasan penolakan (opsional)"
-                                                   class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                            <button type="submit" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">
-                                                Konfirmasi Tolak
-                                            </button>
-                                        </form>
-                                    </details>
-                                @endif
+                                        @if ($item->status === 'pending' && (auth()->user()->isAdmin() || $item->role === 'user'))
+                                            <details class="text-left">
+                                                <summary class="list-none cursor-pointer rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-700">
+                                                    Tolak
+                                                </summary>
+                                                <form method="POST" action="{{ route('users.reject', $item) }}" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 w-64 space-y-2">
+                                                    @csrf
+                                                    <input type="text" name="rejection_reason" placeholder="Alasan penolakan (opsional)"
+                                                           class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                                    <button type="submit" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">
+                                                        Konfirmasi Tolak
+                                                    </button>
+                                                </form>
+                                            </details>
+                                        @endif
 
-                                @if (auth()->user()->isAdmin() && $item->status === 'active' && $item->id !== auth()->id())
-                                    <form method="POST" action="{{ route('users.update-role', $item) }}" class="inline-flex items-center gap-1.5 justify-end">
-                                        @csrf
-                                        @method('PATCH')
-                                        <select name="role" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
-                                            <option value="user" {{ $item->role === 'user' ? 'selected' : '' }}>User</option>
-                                            <option value="sekretariat" {{ $item->role === 'sekretariat' ? 'selected' : '' }}>Sekretariat</option>
-                                            <option value="admin" {{ $item->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                                        </select>
-                                        <button type="submit" class="rounded-lg border border-slate-300 hover:bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 cursor-pointer">
-                                            Ubah Role
-                                        </button>
-                                    </form>
-                                @endif
+                                        @if ($item->status === 'active' && (auth()->user()->isAdmin() || $item->role === 'user'))
+                                            <details class="text-left">
+                                                <summary class="list-none cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                                                    Reset Password
+                                                </summary>
+                                                <form method="POST" action="{{ route('users.reset-password', $item) }}" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 w-64 space-y-2">
+                                                    @csrf
+                                                    <input type="text" name="new_password" required minlength="8" placeholder="Password baru (min. 8 karakter)"
+                                                           class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                                    <button type="submit" class="w-full rounded-lg bg-sky-900 hover:bg-sky-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">
+                                                        Simpan Password Baru
+                                                    </button>
+                                                </form>
+                                            </details>
+                                        @endif
 
-                                @if ($item->status === 'active' && (auth()->user()->isAdmin() || $item->role === 'user'))
-                                    <details class="inline-block text-left">
-                                        <summary class="list-none cursor-pointer rounded-lg border border-slate-300 hover:bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 inline-block">
-                                            Reset Password
-                                        </summary>
-                                        <form method="POST" action="{{ route('users.reset-password', $item) }}" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 w-64 space-y-2">
-                                            @csrf
-                                            <input type="text" name="new_password" required minlength="8" placeholder="Password baru (min. 8 karakter)"
-                                                   class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                            <button type="submit" class="w-full rounded-lg bg-sky-900 hover:bg-sky-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">
-                                                Simpan Password Baru
-                                            </button>
-                                        </form>
-                                    </details>
-                                @endif
+                                        @if (auth()->user()->isAdmin() && $item->id !== auth()->id())
+                                            <form method="POST" action="{{ route('users.destroy', $item) }}"
+                                                  onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($item->name) }} ({{ $item->username }})? Data pemesanan yang dibuat oleh akun ini juga akan ikut terhapus.')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-700 cursor-pointer">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     @empty

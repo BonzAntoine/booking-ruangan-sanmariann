@@ -234,4 +234,15 @@ class AuthFlowTest extends TestCase
 
         $this->assertSame(User::STATUS_PENDING, $user->fresh()->status);
     }
+
+    public function test_footer_displays_app_version_on_auth_and_app_pages(): void
+    {
+        $version = 'v' . config('app.version');
+
+        $this->get('/login')->assertOk()->assertSee($version);
+        $this->get('/register')->assertOk()->assertSee($version);
+
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee($version);
+    }
 }

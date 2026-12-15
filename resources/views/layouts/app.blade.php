@@ -153,6 +153,13 @@
         @yield('content')
     </main>
 
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>&copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo</p>
+            <p>Sistem Pemesanan Ruangan &bull; <span class="font-semibold text-slate-700">v{{ config('app.version') }}</span></p>
+        </div>
+    </footer>
+
     @stack('scripts')
 </body>
 </html>

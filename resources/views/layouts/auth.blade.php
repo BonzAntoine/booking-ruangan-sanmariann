@@ -28,7 +28,7 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-slate-500">
-            &copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo
+            &copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo &bull; <span class="font-semibold text-slate-600">v{{ config('app.version') }}</span>
         </p>
     </div>
 

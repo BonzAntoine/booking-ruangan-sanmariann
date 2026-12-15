@@ -52,3 +52,51 @@ Sistem ini dibangun untuk menjawab tantangan pengelolaan fasilitas gereja secara
 1. Buat *Service Account* di Google Cloud Console dengan **Google Calendar API** aktif dan unduh file JSON ke `storage/app/private/google-calendar.json`.
 2. Bagikan (*Share*) Google Calendar Paroki ke `client_email` Service Account dengan izin **Make changes to events**.
 3. Set `GOOGLE_CALENDAR_ENABLED=true` di `.env` dan isi **Google Calendar ID** di `.env` atau Dashboard Admin.
+
+---
+
+## Flowchart Alur Sistem
+
+```mermaid
+flowchart TD
+    Start(["Pengguna Mengakses Sistem"]) --> HasAcc{"Sudah Punya Akun Aktif?"}
+
+    HasAcc -- "Belum" --> Reg["Halaman Register (Isi Data, No. WA 08..., Kategori, Seksi/Sub-seksi)"]
+    Reg --> RegSave["Akun Tersimpan (Status: Pending) + Kirim Email Konfirmasi"]
+    RegSave --> Verify["Verifikasi oleh Admin / Sekretariat"]
+    Verify -- "Ditolak" --> AccRej["Status: Rejected + Email Alasan Penolakan"]
+    Verify -- "Disetujui" --> AccAct["Status: Active + Email Akun Aktif"]
+    AccAct --> Login
+
+    HasAcc -- "Sudah" --> Login["Login (Username / Email + Rate Limit 5x/menit)"]
+    Login -- "Lupa Password" --> Forgot["Reset via Email (Username & Email Readonly) atau WA Sekretariat"]
+    Forgot --> Login
+    Login -- "Berhasil (Active)" --> Dash["Dashboard & Kalender Bulanan + Timeline 24 Jam WIB"]
+
+    Dash --> RoleCheck{"Role Pengguna?"}
+
+    RoleCheck -- "User / Semua Role" --> RegBook["Form Pemesanan Reguler (Multi-Ruangan, Jam 24 Jam, Perlengkapan)"]
+    RegBook --> CheckWindow{"Lolos Batas Waktu (Toggle Admin: Min H-14 / Max H+14)?"}
+    CheckWindow -- "Tidak" --> ErrWindow["Ditolak Form (Hubungi Sekretariat / Surat Kepala Paroki)"]
+    CheckWindow -- "Ya" --> LockCheck["Atomic Lock + Cek Strict Anti-Bentrok (Pending & Approved)"]
+    LockCheck -- "Bentrok" --> ErrConflict["Tolak Pengajuan + Info Jadwal Bentrok"]
+    LockCheck -- "Kosong" --> SavePending["Simpan Status: Pending + Catat Audit Log"]
+    SavePending --> Queue["Masuk Antrean Approval Sekretariat / Admin"]
+
+    RoleCheck -- "Sekretariat / Admin" --> CustomBook["Pemesanan Kustom (1 Hari / Multi-Hari / Berulang / Blokir Ruangan)"]
+    CustomBook --> LockCustom["Atomic Lock + Cek Anti-Bentrok Semua Tanggal"]
+    LockCustom -- "Ada Bentrok" --> ErrCustom["Batalkan Semua & Tampilkan Tanggal Bentrok"]
+    LockCustom -- "Aman" --> SaveCustom["Simpan Status: Approved (1 Kode Booking + batch_id)"]
+    SaveCustom --> GCalSync["Sync Real-Time ke Google Calendar Paroki"]
+
+    Queue --> ApproveAct{"Keputusan Sekretariat / Admin"}
+    ApproveAct -- "Tolak + Alasan" --> StatusRej["Status: Rejected + Audit Log + Notif In-App/Email/WA"]
+    ApproveAct -- "Setujui / Sesuaikan Ruangan-Jam" --> LockAdj["Atomic Lock + Cek Bentrok Ulang"]
+    LockAdj -- "Aman" --> StatusApp["Status: Approved + Audit Log + Notif In-App/Email/WA"]
+    StatusApp --> GCalSync
+
+    StatusApp --> CancelCheck{"Ada Pembatalan?"}
+    GCalSync --> CancelCheck
+    CancelCheck -- "User (Max H-1) / Sekretariat (Satuan / Batalkan Rangkaian)" --> DoCancel["Status: Cancelled + Audit Log + Hapus Event Google Calendar"]
+    CancelCheck -- "Terlaksana" --> Export["Export Rekap Data Giat Pastoral ke Excel (.xls) per Tahun/Status/Ruangan/Kategori"]
+```

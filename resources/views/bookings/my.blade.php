@@ -17,6 +17,7 @@
         </a>
     </div>
 
+    {{-- Filter Status & Pencarian --}}
     <form method="GET" action="{{ route('bookings.my') }}"
           class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-sm flex flex-col sm:flex-row gap-3">
         <input type="text" name="q" value="{{ $search }}" placeholder="Cari kode booking, nama acara, atau seksi..."

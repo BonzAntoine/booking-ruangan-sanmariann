@@ -121,6 +121,33 @@
                     </button>
                 </div>
             </form>
+
+            <form method="POST" action="{{ route('settings.google-calendar') }}"
+                  class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                @csrf
+                <div>
+                    <div class="flex items-center gap-2">
+                        <label for="google_calendar_id" class="text-xs font-bold text-slate-800">Integrasi Google Calendar Paroki (Real-Time)</label>
+                        @if ($googleCalendarConfigured)
+                            <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Aktif</span>
+                        @else
+                            <span class="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Belum Dikonfigurasi</span>
+                        @endif
+                    </div>
+                    <div class="text-[11px] text-slate-500">
+                        Isi Calendar ID Google Paroki (misal: <code>...@group.calendar.google.com</code>) dan pastikan file Service Account JSON ada di <code>storage/app/private/google-calendar.json</code>.
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="google_calendar_id" name="google_calendar_id" type="text" value="{{ old('google_calendar_id', $googleCalendarId) }}"
+                           placeholder="xxxx@group.calendar.google.com"
+                           class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-56">
+                    <button type="submit"
+                            class="rounded-xl bg-sky-900 hover:bg-sky-800 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer">
+                        Simpan ID
+                    </button>
+                </div>
+            </form>
         </div>
     @endif
 

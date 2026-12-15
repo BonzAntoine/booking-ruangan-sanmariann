@@ -35,6 +35,7 @@ class DemoSeeder extends Seeder
             ]
         );
 
+        // 1. Pending & Rejected Users for Account Verification Demo
         User::query()->updateOrCreate(
             ['username' => 'demo_seksi_liturgi'],
             [
@@ -80,6 +81,7 @@ class DemoSeeder extends Seeder
             ]
         );
 
+        // 2. Maintenance Room Demo
         Room::query()->updateOrCreate(
             ['code' => 'R-KATEKUMEN'],
             [
@@ -96,12 +98,95 @@ class DemoSeeder extends Seeder
         $rYosef = Room::query()->where('code', 'R-YOSEF')->firstOrFail();
         $rOmk = Room::query()->where('code', 'R-OMK')->firstOrFail();
 
-        $this->seedSingleBooking('BK-DEMO-A1', $umatPetrus, $umatPetrus, [$rMaria->id], today()->toDateString(), '19:00:00', '21:00:00', 'Rapat Koordinasi Seksi Liturgi', 'Seksi', 'Seksi Liturgi', Booking::STATUS_APPROVED, Booking::TYPE_REGULAR, ['Sound System', 'LCD Proyektor & Layar'], $sekretariat, 'Pertemuan rutin bulanan.');
-        $this->seedSingleBooking('BK-DEMO-A2', $umatOmk, $umatOmk, [$rOmk->id], now()->addDays(15)->toDateString(), '18:00:00', '20:00:00', 'Pendalaman Kitab Suci OMK', 'Kategorial', 'OMK Paroki', Booking::STATUS_APPROVED, Booking::TYPE_REGULAR, ['Mikrofon Wireless'], $sekretariat, 'Slot ini disetujui — bisa dipakai untuk demo anti-bentrok.');
-        $this->seedSingleBooking('BK-DEMO-P1', $umatPetrus, $umatPetrus, [$aula->id], now()->addDays(15)->toDateString(), '09:00:00', '12:00:00', 'Rapat Persiapan Perayaan Lingkungan', 'Lingkungan', 'Lingkungan St. Petrus', Booking::STATUS_PENDING, Booking::TYPE_REGULAR, ['Sound System', 'Kursi Tambahan', 'Meja Tambahan'], null, 'Mohon izin pemakaian aula untuk rapat panitia.');
-        $this->seedSingleBooking('BK-DEMO-P2', $umatOmk, $umatOmk, [$rMaria->id, $rYosef->id], now()->addDays(16)->toDateString(), '14:00:00', '17:00:00', 'Pembinaan Lektor & Pemazmur (Multi-Ruangan)', 'Seksi', 'Seksi Liturgi', Booking::STATUS_PENDING, Booking::TYPE_REGULAR, ['Sound System', 'Mikrofon Wireless', 'LCD Proyektor & Layar'], null, 'Menggunakan 2 ruangan untuk kelas teori dan praktik.');
-        $this->seedSingleBooking('BK-DEMO-P3', $umatOmk, $umatOmk, [$aula->id], now()->addDays(17)->toDateString(), '15:00:00', '18:00:00', 'Latihan Drama Komunitas (Siap Demo Tolak)', 'Komunitas', 'Komunitas Teater OMK', Booking::STATUS_PENDING, Booking::TYPE_REGULAR, ['Sound System'], null, 'Contoh pengajuan untuk demo penolakan.');
+        // 3. Demo Bookings covering all statuses & types
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-A1',
+            user: $umatPetrus,
+            creator: $umatPetrus,
+            rooms: [$rMaria->id],
+            date: today()->toDateString(),
+            start: '19:00:00',
+            end: '21:00:00',
+            event: 'Rapat Koordinasi Seksi Liturgi',
+            kategori: 'Seksi',
+            unit: 'Seksi Liturgi',
+            status: Booking::STATUS_APPROVED,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Sound System', 'LCD Proyektor & Layar'],
+            approver: $sekretariat,
+            notes: 'Pertemuan rutin bulanan.'
+        );
 
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-A2',
+            user: $umatOmk,
+            creator: $umatOmk,
+            rooms: [$rOmk->id],
+            date: now()->addDays(15)->toDateString(),
+            start: '18:00:00',
+            end: '20:00:00',
+            event: 'Pendalaman Kitab Suci OMK',
+            kategori: 'Kategorial',
+            unit: 'OMK Paroki',
+            status: Booking::STATUS_APPROVED,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Mikrofon Wireless'],
+            approver: $sekretariat,
+            notes: 'Slot ini disetujui — bisa dipakai untuk demo anti-bentrok.'
+        );
+
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-P1',
+            user: $umatPetrus,
+            creator: $umatPetrus,
+            rooms: [$aula->id],
+            date: now()->addDays(15)->toDateString(),
+            start: '09:00:00',
+            end: '12:00:00',
+            event: 'Rapat Persiapan Perayaan Lingkungan',
+            kategori: 'Lingkungan',
+            unit: 'Lingkungan St. Petrus',
+            status: Booking::STATUS_PENDING,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Sound System', 'Kursi Tambahan', 'Meja Tambahan'],
+            notes: 'Mohon izin pemakaian aula untuk rapat panitia.'
+        );
+
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-P2',
+            user: $umatOmk,
+            creator: $umatOmk,
+            rooms: [$rMaria->id, $rYosef->id],
+            date: now()->addDays(16)->toDateString(),
+            start: '14:00:00',
+            end: '17:00:00',
+            event: 'Pembinaan Lektor & Pemazmur (Multi-Ruangan)',
+            kategori: 'Seksi',
+            unit: 'Seksi Liturgi',
+            status: Booking::STATUS_PENDING,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Sound System', 'Mikrofon Wireless', 'LCD Proyektor & Layar'],
+            notes: 'Menggunakan 2 ruangan untuk kelas teori dan praktik.'
+        );
+
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-P3',
+            user: $umatOmk,
+            creator: $umatOmk,
+            rooms: [$aula->id],
+            date: now()->addDays(17)->toDateString(),
+            start: '15:00:00',
+            end: '18:00:00',
+            event: 'Latihan Drama Komunitas (Siap Demo Tolak)',
+            kategori: 'Komunitas',
+            unit: 'Komunitas Teater OMK',
+            status: Booking::STATUS_PENDING,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Sound System'],
+            notes: 'Contoh pengajuan untuk demo penolakan.'
+        );
+
+        // Multi-day Custom Booking (shared booking_code & batch_id)
         if (! Booking::query()->where('booking_code', 'BK-DEMO-C1')->exists()) {
             $batchId = (string) Str::uuid();
             foreach ([18, 19, 20] as $offset) {
@@ -136,13 +221,82 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $this->seedSingleBooking('BK-DEMO-BLK', $admin, $admin, [$aula->id], now()->addDays(21)->toDateString(), '07:00:00', '16:00:00', 'Blokir Ruangan — Persiapan Hari Besar Paroki', 'Sekretariat', 'Sekretariat Paroki', Booking::STATUS_APPROVED, Booking::TYPE_BLOCK, [], $admin, 'Aula ditutup sementara untuk persiapan dekorasi.');
-        $this->seedSingleBooking('BK-DEMO-X1', $umatPetrus, $umatPetrus, [$rYosef->id], now()->addDays(22)->toDateString(), '18:00:00', '20:00:00', 'Pertemuan Wilayah (Dibatalkan)', 'Wilayah', 'Wilayah Timur', Booking::STATUS_CANCELLED, Booking::TYPE_REGULAR, ['Kursi Tambahan'], null, 'Acara dijadwal ulang ke minggu berikutnya.', null, 'Perubahan agenda pengurus wilayah.');
-        $this->seedSingleBooking('BK-DEMO-R1', $umatOmk, $umatOmk, [$rMaria->id], now()->addDays(23)->toDateString(), '10:00:00', '12:00:00', 'Rapat Panitia Bazaar (Ditolak)', 'Kategorial', 'OMK Paroki', Booking::STATUS_REJECTED, Booking::TYPE_REGULAR, ['Meja Tambahan'], $sekretariat, null, 'Ruangan diprioritaskan untuk pertemuan DPP inti.');
+        // Room Block Demo
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-BLK',
+            user: $admin,
+            creator: $admin,
+            rooms: [$aula->id],
+            date: now()->addDays(21)->toDateString(),
+            start: '07:00:00',
+            end: '16:00:00',
+            event: 'Blokir Ruangan — Persiapan Hari Besar Paroki',
+            kategori: 'Sekretariat',
+            unit: 'Sekretariat Paroki',
+            status: Booking::STATUS_APPROVED,
+            type: Booking::TYPE_BLOCK,
+            equipment: [],
+            approver: $admin,
+            notes: 'Aula ditutup sementara untuk persiapan dekorasi.'
+        );
+
+        // Cancelled & Rejected Demo
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-X1',
+            user: $umatPetrus,
+            creator: $umatPetrus,
+            rooms: [$rYosef->id],
+            date: now()->addDays(22)->toDateString(),
+            start: '18:00:00',
+            end: '20:00:00',
+            event: 'Pertemuan Wilayah (Dibatalkan)',
+            kategori: 'Wilayah',
+            unit: 'Wilayah Timur',
+            status: Booking::STATUS_CANCELLED,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Kursi Tambahan'],
+            notes: 'Acara dijadwal ulang ke minggu berikutnya.',
+            cancellationReason: 'Perubahan agenda pengurus wilayah.'
+        );
+
+        $this->seedSingleBooking(
+            code: 'BK-DEMO-R1',
+            user: $umatOmk,
+            creator: $umatOmk,
+            rooms: [$rMaria->id],
+            date: now()->addDays(23)->toDateString(),
+            start: '10:00:00',
+            end: '12:00:00',
+            event: 'Rapat Panitia Bazaar (Ditolak)',
+            kategori: 'Kategorial',
+            unit: 'OMK Paroki',
+            status: Booking::STATUS_REJECTED,
+            type: Booking::TYPE_REGULAR,
+            equipment: ['Meja Tambahan'],
+            approver: $sekretariat,
+            rejectionReason: 'Ruangan diprioritaskan untuk pertemuan DPP inti.'
+        );
     }
 
-    private function seedSingleBooking(string $code, User $user, User $creator, array $rooms, string $date, string $start, string $end, string $event, string $kategori, string $unit, string $status, string $type, array $equipment, ?User $approver = null, ?string $notes = null, ?string $rejectionReason = null, ?string $cancellationReason = null): void
-    {
+    private function seedSingleBooking(
+        string $code,
+        User $user,
+        User $creator,
+        array $rooms,
+        string $date,
+        string $start,
+        string $end,
+        string $event,
+        string $kategori,
+        string $unit,
+        string $status,
+        string $type,
+        array $equipment,
+        ?User $approver = null,
+        ?string $notes = null,
+        ?string $rejectionReason = null,
+        ?string $cancellationReason = null
+    ): void {
         if (Booking::query()->where('booking_code', $code)->exists()) {
             return;
         }

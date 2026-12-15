@@ -33,6 +33,7 @@ use Illuminate\Support\Str;
     'cancelled_by',
     'cancelled_at',
     'cancellation_reason',
+    'google_event_id',
 ])]
 class Booking extends Model
 {
@@ -114,6 +115,7 @@ class Booking extends Model
             return true;
         }
 
+        // Approved booking can be cancelled by user up to H-1 (strictly before the booking date)
         if ($this->status === self::STATUS_APPROVED) {
             return $this->booking_date->isAfter(today());
         }
@@ -160,5 +162,25 @@ class Booking extends Model
             . "Terima kasih, Tuhan memberkati.\n— Sekretariat Paroki";
 
         return 'https://wa.me/' . $digits . '?text=' . rawurlencode($message);
+    }
+
+    public function googleCalendarAddUrl(): string
+    {
+        $this->loadMissing('rooms');
+        $date = $this->booking_date->format('Ymd');
+        $start = str_replace(':', '', substr($this->start_time, 0, 5)) . '00';
+        $end = str_replace(':', '', substr($this->end_time, 0, 5)) . '00';
+        $rooms = $this->rooms->pluck('name')->implode(', ');
+
+        $params = [
+            'action' => 'TEMPLATE',
+            'text' => $this->event_name,
+            'dates' => "{$date}T{$start}/{$date}T{$end}",
+            'ctz' => 'Asia/Jakarta',
+            'location' => $rooms,
+            'details' => "Kode: {$this->booking_code}\nUnit: {$this->kategori} - {$this->nama_unit}\nPJ: {$this->contact_name} ({$this->contact_wa})",
+        ];
+
+        return 'https://calendar.google.com/calendar/render?' . http_build_query($params);
     }
 }

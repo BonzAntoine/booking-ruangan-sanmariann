@@ -116,6 +116,7 @@ class AuthFlowTest extends TestCase
             'password' => 'rahasia123',
         ]);
 
+        // Login with username
         $this->post('/login', [
             'login' => 'aktif_omk',
             'password' => 'rahasia123',
@@ -126,6 +127,7 @@ class AuthFlowTest extends TestCase
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
 
+        // Login with email
         $this->post('/login', [
             'login' => 'aktif@example.com',
             'password' => 'rahasia123',

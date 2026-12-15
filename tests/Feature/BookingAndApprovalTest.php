@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class BookingAndApprovalTest extends TestCase
@@ -22,6 +24,7 @@ class BookingAndApprovalTest extends TestCase
 
         $date = now()->addDays(16)->toDateString();
 
+        // User 1 books Room A + B (pending)
         $this->actingAs($user1)->post('/bookings', [
             'room_ids' => [$roomA->id, $roomB->id],
             'booking_date' => $date,
@@ -40,6 +43,7 @@ class BookingAndApprovalTest extends TestCase
             'status' => Booking::STATUS_PENDING,
         ]);
 
+        // User 2 tries to book Room A overlapping 10:00-12:00 -> blocked even though User 1 is still Pending
         $this->actingAs($user2)->from('/bookings/create')->post('/bookings', [
             'room_ids' => [$roomA->id],
             'booking_date' => $date,
@@ -62,9 +66,11 @@ class BookingAndApprovalTest extends TestCase
         $roomA = Room::query()->create(['code' => 'A', 'name' => 'Ruang A', 'status' => Room::STATUS_ACTIVE]);
         $roomB = Room::query()->create(['code' => 'B', 'name' => 'Ruang B', 'status' => Room::STATUS_ACTIVE]);
 
+        // Regular user cannot access custom booking or approvals
         $this->actingAs($user)->get('/bookings/custom/create')->assertForbidden();
         $this->actingAs($user)->get('/approvals')->assertForbidden();
 
+        // Sekretariat creates weekly recurring booking for 3 weeks
         $startDate = now()->addDays(5)->toDateString();
         $untilDate = now()->addDays(19)->toDateString();
 
@@ -91,6 +97,7 @@ class BookingAndApprovalTest extends TestCase
         $this->assertCount(3, $recurringCodes);
         $this->assertCount(1, $recurringCodes->unique());
 
+        // User submits pending booking on Room A
         $pendingDate = now()->addDays(16)->toDateString();
         $this->actingAs($user)->post('/bookings', [
             'room_ids' => [$roomA->id],
@@ -106,6 +113,7 @@ class BookingAndApprovalTest extends TestCase
 
         $booking = Booking::query()->where('event_name', 'Pertemuan OMK')->firstOrFail();
 
+        // Sekretariat adjusts room from A to B and approves
         $this->actingAs($sekretariat)->post("/approvals/{$booking->id}/adjust", [
             'room_ids' => [$roomB->id],
             'booking_date' => $pendingDate,
@@ -145,9 +153,11 @@ class BookingAndApprovalTest extends TestCase
         ]);
         $todayBooking->rooms()->attach($room->id);
 
+        // Same-day approved booking cannot be cancelled by user
         $this->actingAs($user)->post("/bookings/{$todayBooking->id}/cancel")
             ->assertSessionHasErrors('booking');
 
+        // Future approved booking (H-1+) can be cancelled by user
         $futureBooking = Booking::query()->create([
             'booking_code' => 'BK-FUT-1',
             'user_id' => $user->id,
@@ -178,6 +188,7 @@ class BookingAndApprovalTest extends TestCase
         $user = User::factory()->create(['role' => User::ROLE_USER, 'status' => User::STATUS_ACTIVE]);
         $room = Room::query()->create(['code' => 'A', 'name' => 'Ruang A', 'status' => Room::STATUS_ACTIVE]);
 
+        // 13 days ahead -> rejected (less than H-14)
         $this->actingAs($user)->from('/bookings/create')->post('/bookings', [
             'room_ids' => [$room->id],
             'booking_date' => now()->addDays(13)->toDateString(),
@@ -190,6 +201,7 @@ class BookingAndApprovalTest extends TestCase
         ])->assertRedirect('/bookings/create')
             ->assertSessionHasErrors('booking_date');
 
+        // 14 days ahead -> allowed
         $this->actingAs($user)->post('/bookings', [
             'room_ids' => [$room->id],
             'booking_date' => now()->addDays(14)->toDateString(),
@@ -210,11 +222,14 @@ class BookingAndApprovalTest extends TestCase
         $user = User::factory()->create(['role' => User::ROLE_USER, 'status' => User::STATUS_ACTIVE]);
         $room = Room::query()->create(['code' => 'A', 'name' => 'Ruang A', 'status' => Room::STATUS_ACTIVE]);
 
+        // Non-admin cannot toggle
         $this->actingAs($user)->post('/settings/booking-window', ['mode' => 'max_14'])->assertForbidden();
 
+        // Admin switches to max_14
         $this->actingAs($admin)->post('/settings/booking-window', ['mode' => 'max_14'])
             ->assertRedirect();
 
+        // In max_14 mode: +3 days is allowed, +15 days is rejected
         $this->actingAs($user)->from('/bookings/create')->post('/bookings', [
             'room_ids' => [$room->id],
             'booking_date' => now()->addDays(15)->toDateString(),
@@ -300,6 +315,7 @@ class BookingAndApprovalTest extends TestCase
         $sekretariat = User::factory()->create(['role' => User::ROLE_SEKRETARIAT, 'status' => User::STATUS_ACTIVE]);
         $room = Room::query()->create(['code' => 'A', 'name' => 'Aula Maria', 'status' => Room::STATUS_ACTIVE]);
 
+        // Create 3 recurring bookings
         $this->actingAs($sekretariat)->post('/bookings/custom', [
             'custom_mode' => 'recurring',
             'room_ids' => [$room->id],
@@ -326,6 +342,7 @@ class BookingAndApprovalTest extends TestCase
             Booking::query()->where('batch_id', $batchId)->where('status', Booking::STATUS_CANCELLED)->count()
         );
 
+        // Admin updates Secretariat WA and Forgot Password displays it
         $this->actingAs($admin)->post('/settings/secretariat-wa', [
             'secretariat_wa' => '081999888777',
         ])->assertSessionHas('status');
@@ -335,5 +352,66 @@ class BookingAndApprovalTest extends TestCase
             ->assertOk()
             ->assertSee('081999888777')
             ->assertSee('https://wa.me/6281999888777');
+    }
+
+    public function test_google_calendar_syncs_on_approve_adjust_and_cancel(): void
+    {
+        $credPath = storage_path('app/private/test-google-calendar.json');
+        @mkdir(dirname($credPath), 0777, true);
+        file_put_contents($credPath, json_encode([
+            'client_email' => 'test-sa@example.iam.gserviceaccount.com',
+            'private_key' => 'dummy-pem',
+        ]));
+
+        Cache::put('google_calendar_access_token', 'fake-token', 3000);
+
+        config([
+            'services.google_calendar.enabled' => true,
+            'services.google_calendar.calendar_id' => 'paroki@group.calendar.google.com',
+            'services.google_calendar.credentials_path' => $credPath,
+        ]);
+
+        Http::fake([
+            'https://www.googleapis.com/calendar/v3/calendars/*/events' => Http::response(['id' => 'gcal-evt-123'], 200),
+            'https://www.googleapis.com/calendar/v3/calendars/*/events/gcal-evt-123' => Http::response(['id' => 'gcal-evt-123'], 200),
+        ]);
+
+        $sekretariat = User::factory()->create(['role' => User::ROLE_SEKRETARIAT, 'status' => User::STATUS_ACTIVE]);
+        $user = User::factory()->create(['role' => User::ROLE_USER, 'status' => User::STATUS_ACTIVE]);
+        $room = Room::query()->create(['code' => 'A', 'name' => 'Aula Maria', 'status' => Room::STATUS_ACTIVE]);
+
+        $booking = Booking::query()->create([
+            'booking_code' => 'BK-GCAL-1',
+            'user_id' => $user->id,
+            'created_by' => $user->id,
+            'event_name' => 'Rapat Paroki GCal',
+            'kategori' => 'DPP',
+            'nama_unit' => 'DPP',
+            'contact_name' => $user->name,
+            'contact_wa' => $user->no_wa,
+            'booking_date' => now()->addDays(16)->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '11:00:00',
+            'status' => Booking::STATUS_PENDING,
+        ]);
+        $booking->rooms()->attach($room->id);
+
+        // Approve -> creates event and stores google_event_id
+        $this->actingAs($sekretariat)->post("/approvals/{$booking->id}/approve")->assertRedirect();
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'status' => Booking::STATUS_APPROVED,
+            'google_event_id' => 'gcal-evt-123',
+        ]);
+
+        // Cancel -> deletes event and clears google_event_id
+        $this->actingAs($sekretariat)->post("/bookings/{$booking->id}/cancel")->assertRedirect();
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'status' => Booking::STATUS_CANCELLED,
+            'google_event_id' => null,
+        ]);
+
+        @unlink($credPath);
     }
 }

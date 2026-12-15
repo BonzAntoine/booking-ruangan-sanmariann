@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Cache;
 
 class BookingConflictService
 {
+    /**
+     * Find any pending or approved bookings that overlap with the given date, time range, and rooms.
+     *
+     * @param  array<int, int|string>  $roomIds
+     */
     public function findConflicts(
         string $date,
         string $startTime,
@@ -31,6 +36,12 @@ class BookingConflictService
             ->get();
     }
 
+    /**
+     * Acquire deterministic per-date atomic locks to prevent race conditions
+     * (double-booking on simultaneous requests) before checking conflicts & inserting.
+     *
+     * @param  array<int, string>  $dates
+     */
     public function withDateLocks(array $dates, callable $callback): mixed
     {
         $uniqueDates = array_values(array_unique($dates));
@@ -45,6 +56,9 @@ class BookingConflictService
         return $runner();
     }
 
+    /**
+     * Format a human-readable conflict error message in Indonesian.
+     */
     public function formatConflictMessage(Collection $conflicts, array $requestedRoomIds): string
     {
         $first = $conflicts->first();

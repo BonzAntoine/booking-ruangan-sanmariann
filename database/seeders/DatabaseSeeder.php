@@ -11,6 +11,9 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    /**
+     * Seed the application's database.
+     */
     public function run(): void
     {
         User::query()->updateOrCreate(
@@ -63,7 +66,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'AULA',
                 'name' => 'Aula Paroki Santa Maria Annuntiata',
                 'location' => 'Gedung Pastoral Lantai 1',
-                'facilities' => ['Sound System', 'LCD Proyektor', 'Kursi', 'Meja', 'Wi-Fi'],
+                'facilities' => ['Sound System', 'LCD Proyektor', 'AC / Pendingin Ruangan', 'Kursi', 'Meja', 'Wi-Fi'],
                 'description' => 'Ruang pertemuan besar untuk acara paroki, rapat pleno DPP/BGKP, dan seminar.',
                 'status' => Room::STATUS_ACTIVE,
             ],
@@ -71,7 +74,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'R-MARIA',
                 'name' => 'Ruang Rapat Santa Maria',
                 'location' => 'Gedung Pastoral Lantai 2',
-                'facilities' => ['Kursi', 'Meja', 'Papan Tulis / Whiteboard', 'Wi-Fi'],
+                'facilities' => ['AC / Pendingin Ruangan', 'Kursi', 'Meja', 'Papan Tulis / Whiteboard', 'Wi-Fi'],
                 'description' => 'Ruang rapat menengah untuk koordinasi seksi, lingkungan, dan kategorial.',
                 'status' => Room::STATUS_ACTIVE,
             ],
@@ -79,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'R-YOSEF',
                 'name' => 'Ruang Katekese Santo Yosef',
                 'location' => 'Gedung Karya Pastoral Lantai 2',
-                'facilities' => ['Sound System', 'LCD Proyektor', 'Kursi', 'Papan Tulis / Whiteboard'],
+                'facilities' => ['Sound System', 'LCD Proyektor', 'AC / Pendingin Ruangan', 'Kursi', 'Papan Tulis / Whiteboard'],
                 'description' => 'Ruang pembinaan iman, pelajaran katekumen, dan pertemuan kelompok.',
                 'status' => Room::STATUS_ACTIVE,
             ],
@@ -87,7 +90,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'R-OMK',
                 'name' => 'Ruang Kreatif OMK',
                 'location' => 'Sayap Timur Lantai 1',
-                'facilities' => ['Kursi', 'Meja', 'Wi-Fi'],
+                'facilities' => ['AC / Pendingin Ruangan', 'Kursi', 'Meja', 'Wi-Fi'],
                 'description' => 'Ruang kegiatan orang muda, latihan koor kecil, dan diskusi komunitas.',
                 'status' => Room::STATUS_ACTIVE,
             ],

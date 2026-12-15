@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BookingConflictService;
+use App\Services\GoogleCalendarService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ use Illuminate\View\View;
 class BookingController extends Controller
 {
     public function __construct(
-        private readonly BookingConflictService $conflictService
+        private readonly BookingConflictService $conflictService,
+        private readonly GoogleCalendarService $googleCalendar
     ) {}
 
     public function myBookings(Request $request): View
@@ -251,6 +253,8 @@ class BookingController extends Controller
             'description' => "Pemesanan dibatalkan. Alasan: {$reason}",
         ]);
 
+        $this->googleCalendar->deleteBookingEvent($booking);
+
         return back()->with('status', "Pemesanan {$booking->booking_code} telah dibatalkan.");
     }
 
@@ -288,6 +292,10 @@ class BookingController extends Controller
                 ]);
             }
         });
+
+        foreach ($bookings as $item) {
+            $this->googleCalendar->deleteBookingEvent($item);
+        }
 
         return back()->with('status', "{$bookings->count()} jadwal dalam rangkaian berhasil dibatalkan.");
     }
@@ -360,6 +368,7 @@ class BookingController extends Controller
                     }
                 }
 
+                $created = [];
                 foreach ($dates as $dateStr) {
                     $booking = Booking::query()->create([
                         'booking_code' => $sharedBookingCode,
@@ -393,16 +402,22 @@ class BookingController extends Controller
                             ? 'Blokir ruangan dibuat dan langsung aktif.'
                             : 'Pemesanan kustom dibuat dan langsung disetujui.',
                     ]);
+
+                    $created[] = $booking;
                 }
 
-                return null;
+                return $created;
             })
         );
 
-        if ($conflictError !== null) {
+        if (is_string($conflictError)) {
             return back()
                 ->withInput()
                 ->withErrors(['booking_date' => $conflictError]);
+        }
+
+        foreach ($conflictError as $createdBooking) {
+            $this->googleCalendar->syncBooking($createdBooking);
         }
 
         $count = count($dates);
@@ -460,6 +475,9 @@ class BookingController extends Controller
         return $validated;
     }
 
+    /**
+     * @return array<int, string>
+     */
     private function generateCustomDates(array $validated): array
     {
         $start = Carbon::parse($validated['booking_date'])->startOfDay();

@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\User;
 use App\Notifications\BookingStatusNotification;
 use App\Services\BookingConflictService;
+use App\Services\GoogleCalendarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,7 +19,8 @@ use Illuminate\View\View;
 class ApprovalController extends Controller
 {
     public function __construct(
-        private readonly BookingConflictService $conflictService
+        private readonly BookingConflictService $conflictService,
+        private readonly GoogleCalendarService $googleCalendar
     ) {}
 
     public function index(Request $request): View
@@ -231,6 +233,8 @@ XML;
             "Pengajuan pemesanan ruangan Anda telah disetujui oleh {$request->user()->name}."
         );
 
+        $this->googleCalendar->syncBooking($booking);
+
         return back()->with('status', "Pemesanan {$booking->booking_code} berhasil disetujui.");
     }
 
@@ -312,11 +316,15 @@ XML;
             return back()->withErrors(['approval' => $conflictError]);
         }
 
+        $freshBooking = $booking->fresh('rooms');
+
         $this->notifyRequester(
-            $booking->fresh('rooms'),
+            $freshBooking,
             'Pemesanan Disesuaikan & Disetujui',
             "Pengajuan Anda disesuaikan jadwal/ruangannya dan telah disetujui oleh {$request->user()->name}."
         );
+
+        $this->googleCalendar->syncBooking($freshBooking);
 
         return back()->with('status', "Pemesanan {$booking->booking_code} berhasil disesuaikan dan disetujui.");
     }

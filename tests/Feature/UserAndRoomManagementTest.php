@@ -59,6 +59,7 @@ class UserAndRoomManagementTest extends TestCase
             'role' => User::ROLE_SEKRETARIAT,
         ]);
 
+        // Create room
         $this->actingAs($admin)
             ->post('/rooms', [
                 'code' => 'aula-1',
@@ -72,6 +73,7 @@ class UserAndRoomManagementTest extends TestCase
         $room = Room::query()->where('code', 'AULA-1')->first();
         $this->assertNotNull($room);
 
+        // Update room
         $this->actingAs($admin)
             ->put("/rooms/{$room->id}", [
                 'code' => 'AULA-1',
@@ -158,6 +160,7 @@ class UserAndRoomManagementTest extends TestCase
             ->assertSessionHasErrors('room');
         $this->assertDatabaseHas('rooms', ['id' => $room->id]);
 
+        // User updates own profile & password
         $this->actingAs($user)->get('/profile')->assertOk();
         $this->actingAs($user)->put('/profile', [
             'name' => 'Nama Diubah Mandiri',

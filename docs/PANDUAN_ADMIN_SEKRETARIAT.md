@@ -19,7 +19,7 @@ Website: **https://booking.sanmariann.org**
 - Periksa detail pengajuan (Tanggal, Jam, Ruangan, Seksi/Sub-seksi, Penanggung Jawab, No. WA, Perlengkapan, & Catatan).
 - Pilihan tindakan:
   1. **Setujui:** Mengubah status menjadi `Disetujui`, mengirim notifikasi **In-App + Email** ke pemohon, dan otomatis membuat jadwal di **Google Calendar Paroki** (jika aktif).
-  2. **Sesuaikan Ruangan / Jam & Setujui:** Memindahkan ruangan atau menggeser jam sebelum disetujui. Sistem tetap mengecek anti-bentrok dan mencatat perubahannya di **Riwayat Perubahan**.
+  2. **Sesuaikan Ruangan / Jam & Setujui:** Gunakan jika ruangan perlu dipindahkan atau jam perlu digeser sebelum disetujui. Sistem tetap mengecek anti-bentrok dan mencatat perubahannya di **Riwayat Perubahan**.
   3. **Tolak:** Wajib mengisi **alasan penolakan** agar pemohon mendapat penjelasan yang jelas via In-App & Email.
   4. **Kirim Info via WA:** Membuka WhatsApp dengan pesan template otomatis berisi kode booking, ruangan, tanggal/jam, dan status terbaru.
 

@@ -52,6 +52,7 @@ class GoogleCalendarService
                     return;
                 }
 
+                // If event was deleted manually in Google Calendar, fall through to recreate it
                 if (! in_array($response->status(), [404, 410], true)) {
                     report(new \RuntimeException('Google Calendar update failed: ' . $response->body()));
 

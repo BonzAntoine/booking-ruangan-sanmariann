@@ -70,7 +70,9 @@
                                 </span>
                             @endif
                         </a>
+                    @endif
 
+                    @if ($authUser?->canApprove())
                         <a href="{{ route('rooms.index') }}"
                            class="px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition {{ request()->routeIs('rooms.*') ? 'bg-sky-800 text-white' : 'text-sky-100 hover:bg-sky-800/60' }}">
                             Ruangan
@@ -123,6 +125,8 @@
                 <a href="{{ route('users.index') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('users.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">
                     User @if($pendingUsersBadge > 0)({{ $pendingUsersBadge }})@endif
                 </a>
+            @endif
+            @if ($authUser?->canApprove())
                 <a href="{{ route('rooms.index') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('rooms.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">Ruangan</a>
             @endif
             <a href="{{ route('profile.edit') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('profile.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">Profil</a>

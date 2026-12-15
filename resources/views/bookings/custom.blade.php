@@ -69,6 +69,7 @@
                 </div>
             </div>
 
+            {{-- Multi-day / Block End Date --}}
             <div id="multiDayFields" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4">
                 <label for="end_date" class="block text-sm font-medium text-slate-700 mb-1">
                     Sampai Tanggal (opsional untuk Blokir 1 hari, wajib untuk Multi-Hari)
@@ -77,6 +78,7 @@
                        class="datepicker-id w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
             </div>
 
+            {{-- Recurring Fields --}}
             <div id="recurringFields" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="recurrence_pattern" class="block text-sm font-medium text-slate-700 mb-1">Pola Pengulangan</label>

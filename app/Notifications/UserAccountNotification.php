@@ -25,7 +25,7 @@ class UserAccountNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject("[Paroki Sanmariann] {$this->subjectTitle}")
+            ->subject("[Paroki SanMariAnn] {$this->subjectTitle}")
             ->greeting("Shalom {$notifiable->name},")
             ->line($this->bodyMessage)
             ->line("Username: {$notifiable->username}")

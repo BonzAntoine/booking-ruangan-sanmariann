@@ -29,7 +29,7 @@ class BookingStatusNotification extends Notification
         $rooms = $this->booking->rooms->pluck('name')->implode(', ');
 
         return (new MailMessage)
-            ->subject("[Paroki Sanmariann] {$this->headline} — {$this->booking->booking_code}")
+            ->subject("[Paroki SanMariAnn] {$this->headline} — {$this->booking->booking_code}")
             ->greeting("Shalom {$notifiable->name},")
             ->line($this->bodyMessage)
             ->line("Kode Booking: {$this->booking->booking_code}")

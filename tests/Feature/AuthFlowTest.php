@@ -245,4 +245,46 @@ class AuthFlowTest extends TestCase
         $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
         $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee($version);
     }
+
+    public function test_pending_sanmariann_user_can_resend_verification_link_and_non_sanmariann_is_rejected(): void
+    {
+        Notification::fake();
+
+        $pending = User::factory()->create([
+            'email' => 'ulang@sanmariann.org',
+            'status' => User::STATUS_PENDING,
+        ]);
+
+        $this->from('/login')->post('/verify-email/resend', [
+            'resend_email' => 'ulang@sanmariann.org',
+        ])->assertRedirect('/login')
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($pending, UserAccountNotification::class, function (UserAccountNotification $notification): bool {
+            return $notification->actionUrl !== null && str_contains($notification->actionUrl, '/verify-email/');
+        });
+
+        $this->from('/login')->post('/verify-email/resend', [
+            'resend_email' => 'biasa@gmail.com',
+        ])->assertRedirect('/login')
+            ->assertSessionHasErrors('resend_email');
+    }
+
+    public function test_guide_page_renders_for_guests_and_authenticated_users(): void
+    {
+        $this->get('/panduan')
+            ->assertOk()
+            ->assertSee('Panduan Singkat Sistem Pemesanan Ruangan')
+            ->assertDontSee('Catatan Khusus Sekretariat & Admin');
+
+        $sekretariat = User::factory()->create([
+            'role' => User::ROLE_SEKRETARIAT,
+            'status' => User::STATUS_ACTIVE,
+        ]);
+
+        $this->actingAs($sekretariat)->get('/panduan')
+            ->assertOk()
+            ->assertSee('Panduan Singkat Sistem Pemesanan Ruangan')
+            ->assertSee('Catatan Khusus Sekretariat');
+    }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\KategorialController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
@@ -19,12 +20,15 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+Route::view('/panduan', 'guide')->name('guide');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
 
     Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
+    Route::post('/verify-email/resend', [RegisterController::class, 'resendVerification'])->middleware('throttle:5,1')->name('register.resend-verification');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
@@ -104,5 +108,14 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/{room}/edit', [RoomController::class, 'edit'])->name('edit');
         Route::put('/{room}', [RoomController::class, 'update'])->name('update');
         Route::delete('/{room}', [RoomController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::middleware('role:admin,sekretariat')->prefix('kategorials')->name('kategorials.')->group(function () {
+        Route::get('/', [KategorialController::class, 'index'])->name('index');
+        Route::get('/create', [KategorialController::class, 'create'])->name('create');
+        Route::post('/', [KategorialController::class, 'store'])->name('store');
+        Route::get('/{kategorial}/edit', [KategorialController::class, 'edit'])->name('edit');
+        Route::put('/{kategorial}', [KategorialController::class, 'update'])->name('update');
+        Route::delete('/{kategorial}', [KategorialController::class, 'destroy'])->name('destroy');
     });
 });

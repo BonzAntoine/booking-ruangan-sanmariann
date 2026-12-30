@@ -102,6 +102,33 @@
             Daftar di sini
         </a>
     </div>
+
+    <details class="mt-4 pt-4 border-t border-slate-100 text-center" {{ $errors->has('resend_email') || str_contains((string) session('pending_warning'), '@sanmariann.org') ? 'open' : '' }}>
+        <summary class="list-none cursor-pointer text-xs font-medium text-sky-800 hover:text-sky-600">
+            Belum menerima tautan verifikasi <code class="font-semibold">@sanmariann.org</code>?
+        </summary>
+        <form method="POST" action="{{ route('register.resend-verification') }}" class="mt-3 text-left space-y-2.5 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            @csrf
+            <label for="resend_email" class="block text-xs font-medium text-slate-700">
+                Masukkan email <code class="font-semibold">@sanmariann.org</code> Anda
+            </label>
+            <input
+                id="resend_email"
+                name="resend_email"
+                type="email"
+                value="{{ old('resend_email') }}"
+                required
+                placeholder="nama@sanmariann.org"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-700/20"
+            >
+            <button
+                type="submit"
+                class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-white transition cursor-pointer"
+            >
+                Kirim Ulang Tautan Verifikasi
+            </button>
+        </form>
+    </details>
 @endsection
 
 @push('scripts')

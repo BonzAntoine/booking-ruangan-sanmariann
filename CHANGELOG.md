@@ -4,6 +4,13 @@ Semua perubahan penting pada **Sistem Pemesanan Ruangan Paroki Santa Maria Annun
 
 ---
 
+## [v1.6.0] - 2026-12-22
+### Ditambahkan
+- **Kirim Ulang Tautan Verifikasi `@sanmariann.org`:** Form *Kirim Ulang Tautan Verifikasi* di halaman `/login` (`POST /verify-email/resend`, *rate limit* 5/menit) bagi pengguna `@sanmariann.org` yang belum mengklik tautan verifikasi atau tautannya kedaluwarsa.
+- **Halaman Panduan Sistem (`/panduan`):** Halaman panduan ringkas di dalam aplikasi (`resources/views/guide.blade.php`) yang dapat diakses publik maupun user terautentikasi melalui tautan **Panduan Sistem** di footer seluruh halaman.
+
+---
+
 ## [v1.5.0] - 2026-12-16
 ### Ditambahkan
 - **Dashboard Statistik Pemakaian Ruangan (BGKP / DPP):** Panel statistik khusus `admin` & `sekretariat` di Dashboard (`DashboardController::buildPastoralStats`, `resources/views/dashboard.blade.php`) yang menampilkan KPI tahunan (Giat Disetujui, Total Jam Terpakai, Rasio Persetujuan, Ditolak/Dibatalkan), grafik ruangan paling sering dipakai, kategori/seksi paling aktif, tren bulanan (Jan–Des), filter tahun (`stat_year`), serta tombol pintas **Export Excel**.

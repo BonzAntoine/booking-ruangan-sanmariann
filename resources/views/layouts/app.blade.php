@@ -77,6 +77,11 @@
                            class="px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition {{ request()->routeIs('rooms.*') ? 'bg-sky-800 text-white' : 'text-sky-100 hover:bg-sky-800/60' }}">
                             Ruangan
                         </a>
+
+                        <a href="{{ route('kategorials.index') }}"
+                           class="px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition {{ request()->routeIs('kategorials.*') ? 'bg-sky-800 text-white' : 'text-sky-100 hover:bg-sky-800/60' }}\">
+                            Kategorial
+                        </a>
                     @endif
                 </nav>
             </div>
@@ -128,6 +133,7 @@
             @endif
             @if ($authUser?->canApprove())
                 <a href="{{ route('rooms.index') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('rooms.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">Ruangan</a>
+                <a href="{{ route('kategorials.index') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('kategorials.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">Kategorial</a>
             @endif
             <a href="{{ route('profile.edit') }}" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap {{ request()->routeIs('profile.*') ? 'bg-sky-800 text-white' : 'text-sky-100' }}">Profil</a>
         </div>
@@ -156,7 +162,11 @@
     <footer class="border-t border-slate-200 bg-white mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo</p>
-            <p>Sistem Pemesanan Ruangan &bull; <span class="font-semibold text-slate-700">v{{ config('app.version') }}</span></p>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('guide') }}" class="font-medium text-sky-900 hover:text-sky-700">Panduan Sistem</a>
+                <span>&bull;</span>
+                <p>Sistem Pemesanan Ruangan &bull; <span class="font-semibold text-slate-700">v{{ config('app.version') }}</span></p>
+            </div>
         </div>
     </footer>
 

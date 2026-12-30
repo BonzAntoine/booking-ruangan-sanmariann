@@ -28,7 +28,7 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-slate-500">
-            &copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo &bull; <span class="font-semibold text-slate-600">v{{ config('app.version') }}</span>
+            &copy; {{ date('Y') }} Paroki Santa Maria Annuntiata Sidoarjo &bull; <span class="font-semibold text-slate-600">v{{ config('app.version') }}</span> &bull; <a href="{{ route('guide') }}" class="font-medium text-sky-800 hover:text-sky-600">Panduan Sistem</a>
         </p>
     </div>
 
